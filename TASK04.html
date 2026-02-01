@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full Project Implementation - Task 4</title>
+    <style>
+        /* --- CSS STYLING --- */
+        :root {
+            --primary: #2d5a5a;
+            --secondary: #7fb3a3;
+            --light: #f4f7f6;
+            --dark: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            line-height: 1.6;
+            background-color: var(--light);
+            color: var(--dark);
+        }
+
+        /* Navbar */
+        nav {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-links { list-style: none; display: flex; gap: 20px; }
+        .nav-links a { color: white; text-decoration: none; font-weight: bold; }
+
+        /* Sections */
+        section { padding: 60px 10%; }
+        h2 { border-bottom: 3px solid var(--secondary); display: inline-block; margin-bottom: 20px; }
+
+        /* Project 2: To-Do App Styles */
+        .todo-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-width: 400px;
+        }
+
+        .todo-input-group { display: flex; gap: 10px; margin-bottom: 15px; }
+        input[type="text"] { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 8px 15px; background: var(--primary); color: white; border: none; cursor: pointer; border-radius: 4px; }
+        
+        ul#todo-list { list-style: none; padding: 0; }
+        .todo-item { 
+            background: #eee; 
+            margin-bottom: 5px; 
+            padding: 10px; 
+            display: flex; 
+            justify-content: space-between; 
+            border-radius: 4px;
+        }
+
+        /* Project 3: Product Grid Styles */
+        .filter-buttons { margin-bottom: 20px; }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background: white;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .nav-links { display: none; } /* Simplified for mobile */
+            section { padding: 40px 5%; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo"><strong>DevTask4</strong></div>
+        <ul class="nav-links">
+            <li><a href="#about">About</a></li>
+            <li><a href="#todo">To-Do App</a></li>
+            <li><a href="#products">Products</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <section id="about">
+        <h2>About Me</h2>
+        <p>Welcome to my portfolio! I am a developer focusing on HTML, CSS, and JavaScript. This page demonstrates full project implementation including data persistence and dynamic filtering.</p>
+    </section>
+
+    <section id="todo" style="background-color: #e9ecef;">
+        <h2>Task 2: To-Do List (Local Storage)</h2>
+        <div class="todo-container">
+            <div class="todo-input-group">
+                <input type="text" id="todo-input" placeholder="Enter a new task...">
+                <button onclick="addTodo()">Add</button>
+            </div>
+            <ul id="todo-list"></ul>
+        </div>
+    </section>
+
+    <section id="products">
+        <h2>Task 3: Product Listing</h2>
+        <div class="filter-buttons">
+            <button onclick="filterProducts('all')">All</button>
+            <button onclick="filterProducts('tech')">Tech</button>
+            <button onclick="filterProducts('decor')">Decor</button>
+        </div>
+        
+        <div class="product-grid" id="product-grid">
+            </div>
+    </section>
+
+    <section id="contact" style="background-color: var(--primary); color: white;">
+        <h2>Contact</h2>
+        <p>Email: developer@example.com</p>
+        <p>LinkedIn: /in/yourprofile</p>
+    </section>
+
+    <script>
+        /* --- JAVASCRIPT LOGIC --- */
+
+        // --- TO-DO LIST LOGIC ---
+        const todoInput = document.getElementById('todo-input');
+        const todoList = document.getElementById('todo-list');
+
+        // Load tasks from LocalStorage on startup
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTasks = JSON.parse(localStorage.getItem('myTasks')) || [];
+            savedTasks.forEach(task => renderTask(task));
+            renderProducts(products); // Initialize products too
+        });
+
+        function addTodo() {
+            const taskText = todoInput.value;
+            if (taskText === '') return;
+
+            renderTask(taskText);
+            saveTask(taskText);
+            todoInput.value = '';
+        }
+
+        function renderTask(text) {
+            const li = document.createElement('li');
+            li.className = 'todo-item';
+            li.innerHTML = `<span>${text}</span> <button onclick="this.parentElement.remove(); deleteTask('${text}')" style="background:red; font-size:10px;">X</button>`;
+            todoList.appendChild(li);
+        }
+
+        function saveTask(text) {
+            const tasks = JSON.parse(localStorage.getItem('myTasks')) || [];
+            tasks.push(text);
+            localStorage.setItem('myTasks', JSON.stringify(tasks));
+        }
+
+        function deleteTask(text) {
+            let tasks = JSON.parse(localStorage.getItem('myTasks'));
+            tasks = tasks.filter(t => t !== text);
+            localStorage.setItem('myTasks', JSON.stringify(tasks));
+        }
+
+        // --- PRODUCT FILTER LOGIC ---
+        const products = [
+            { name: 'Laptop', category: 'tech', price: 999 },
+            { name: 'Smartphone', category: 'tech', price: 699 },
+            { name: 'Desk Lamp', category: 'decor', price: 45 },
+            { name: 'Wall Art', category: 'decor', price: 30 }
+        ];
+
+        function renderProducts(items) {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = items.map(item => `
+                <div class="product-card">
+                    <h3>${item.name}</h3>
+                    <p>Category: ${item.category}</p>
+                    <strong>$${item.price}</strong>
+                </div>
+            `).join('');
+        }
+
+        function filterProducts(cat) {
+            if (cat === 'all') {
+                renderProducts(products);
+            } else {
+                const filtered = products.filter(p => p.category === cat);
+                renderProducts(filtered);
+            }
+        }
+    </script>
+</body>
+</html>
